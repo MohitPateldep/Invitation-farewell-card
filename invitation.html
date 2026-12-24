@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Farewell card maker</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e9e2d6;--panel:#fbf7ef;--ink:#4a3526;--line:#b9a48a;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#221c17;--panel:#2e261f;--ink:#f0e6d8;--line:#6e5c49;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;padding:16px;background:var(--bg);color:var(--ink);font:16px/1.4 'Cormorant Garamond',Georgia,serif}
+main{width:min(415px,100%);margin:auto}
+#wrap{position:relative;container-type:inline-size}
+canvas{display:block;width:100%;height:auto;cursor:pointer}
+#wrap input{position:absolute;transform:translateY(-50%);border:0;border-bottom:1px dashed transparent;background:transparent;padding:0;text-align:center;color:#4a3020;line-height:1.2}
+#wrap input:hover,#wrap input:focus{border-bottom-color:#a88a66;outline:0}
+button{width:100%;margin-top:12px;padding:12px;font:700 18px 'Cormorant Garamond',Georgia,serif;border:0;background:var(--ink);color:var(--panel);cursor:pointer}
+p{text-align:center;margin:8px 0}
+</style>
+</head>
+<body>
+<main>
+<div id="wrap"><canvas id="card" width="830" height="1476" aria-label="Invitation card. Tap the character to switch between boy and girl."></canvas></div>
+<p>Tap any line to edit it. Tap the character to switch.</p>
+<button id="save">Download card</button>
+</main>
+<script>
+const c=document.getElementById('card'),x=c.getContext('2d'),$=id=>document.getElementById(id);
+let girl=false;
+const F="'Cormorant Garamond', Georgia, serif";
+
+function oval(cx,cy,rx,ry,col,rot=0){x.fillStyle=col;x.beginPath();x.ellipse(cx,cy,rx,ry,rot,0,7);x.fill()}
+function flower(cx,cy,r,a,b){
+  [[1,a,8],[.72,b,7],[.45,a,6]].forEach(([s,col,n],k)=>{
+    for(let i=0;i<n;i++){const t=i/n*6.283+k*.4;
+      x.shadowColor='#0003';x.shadowBlur=8;
+      oval(cx+Math.cos(t)*r*s*.55,cy+Math.sin(t)*r*s*.55,r*s*.5,r*s*.38,col,t);}
+  });
+  x.shadowBlur=0;oval(cx,cy,r*.16,r*.16,'#8a6a3c');
+}
+function leaves(cx,cy,n){for(let i=0;i<n;i++){const t=i*2.4;oval(cx+Math.cos(t)*(40+i*7),cy+Math.sin(t)*(40+i*7),34,11,'#7d765599',t)}}
+function person(cx,cy,girl){
+  if(girl)oval(cx,cy+18,52,70,'#2b1f1c');
+  x.fillStyle=girl?'#dc9aa6':'#77767b';x.beginPath();
+  x.moveTo(cx-24,cy+45);x.lineTo(cx+24,cy+45);x.lineTo(cx+(girl?52:32),cy+180);x.lineTo(cx-(girl?52:32),cy+180);x.fill();
+  if(!girl){x.fillStyle='#fff';x.beginPath();x.moveTo(cx-13,cy+45);x.lineTo(cx+13,cy+45);x.lineTo(cx,cy+100);x.fill();oval(cx,cy+52,12,5,'#222')}
+  oval(cx,cy,40,46,'#f2c9a8');
+  oval(cx,cy-33,43,23,'#2b1f1c',girl?0:-.15);
+  [-15,15].forEach(d=>oval(cx+d,cy+3,5,7,'#2b1f1c'));
+  x.strokeStyle='#9c4a3c';x.lineWidth=3;x.beginPath();x.arc(cx,cy+19,11,.3,2.84);x.stroke();
+}
+function text(s,y,size,{w=500,italic=false,max=600,cx=415}={}){
+  do{x.font=`${italic?'italic ':''}${w} ${size}px ${F}`}while(x.measureText(s).width>max&&--size>16);
+  x.fillStyle='#4a3020';x.textAlign='center';x.fillText(s,cx,y);
+}
+function rule(y,half){x.strokeStyle='#a88a66';x.lineWidth=2;x.beginPath();x.moveTo(415-half,y);x.lineTo(415+half,y);x.stroke();oval(415,y,7,7,'#a88a66')}
+
+function draw(exporting){
+  x.fillStyle='#8f7d68';x.fillRect(0,0,830,1476);
+  const g=x.createRadialGradient(415,700,100,415,700,850);
+  g.addColorStop(0,'#fbf6ec');g.addColorStop(1,'#e4d5bd');
+  x.fillStyle=g;x.fillRect(40,40,750,1396);
+
+  leaves(130,110,9);flower(95,85,120,'#c99a55','#dcb674');flower(250,55,85,'#e8e0d2','#f6f1e6');
+  flower(760,190,110,'#c99a55','#dcb674');
+  leaves(110,1280,16);flower(70,1110,100,'#e6ddcc','#f5efe2');flower(175,1365,140,'#e6ddcc','#f8f3e8');flower(35,1300,90,'#c9ae85','#dcc6a0');
+
+  text('FAREWELL',420,82,{w:700,max:460,cx:440});
+  text('PARTY',510,82,{w:700});
+  rule(555,150);rule(985,150);
+  if(girl)person(700,1110,true);else person(125,385,false);
+  if(exporting)fields.forEach(f=>text(f.el.value,f.y+f.size*.3,f.size,f.o));
+}
+
+// [y, size, text, style]
+const fields=[
+  [288,38,'A Heartfelt Invitation',{italic:true}],
+  [632,58,'Dear Mohit Patel,',{italic:true}],
+  [704,33,'We warmly invite you to a special farewell party'],
+  [746,33,'to celebrate and cherish the memories we’ve shared.'],
+  [830,33,'Your presence would mean a lot as we bid'],
+  [872,33,'you a fond goodbye and wish you success in'],
+  [914,33,'your future endeavors.'],
+  [1034,40,'Venue:',{italic:true}],
+  [1090,36,'Arihant College, Indore',{w:700,max:470}],
+  [1135,36,'Auditorium Hall',{max:420}],
+  [1210,36,'Date: 7 February 2027',{max:420}]
+].map(([y,size,value,o={}])=>{
+  const el=document.createElement('input'),max=o.max||600;
+  el.value=value;el.setAttribute('aria-label',value);
+  Object.assign(el.style,{left:((415-max/2)/8.3)+'%',width:(max/8.3)+'%',top:(y/14.76)+'%'});
+  $('wrap').appendChild(el);
+  const f={el,y,size,o};el.oninput=()=>fit(f);return f;
+});
+function fit({el,size,o}){
+  let n=size;const max=o.max||600;
+  do{x.font=`${o.italic?'italic ':''}${o.w||500} ${n}px ${F}`}while(x.measureText(el.value).width>max&&--n>16);
+  el.style.font=x.font.replace(n+'px',(n/8.3)+'cqw');
+}
+c.onclick=e=>{
+  const r=c.getBoundingClientRect(),px=(e.clientX-r.left)*830/r.width,py=(e.clientY-r.top)*1476/r.height;
+  const[cx,cy]=girl?[700,1110]:[125,385];
+  if(Math.abs(px-cx)<70&&py>cy-70&&py<cy+190){girl=!girl;draw()}
+};
+$('save').onclick=()=>{
+  draw(true);
+  const a=document.createElement('a');
+  a.download='farewell-invitation.png';a.href=c.toDataURL('image/png');a.click();
+  draw();
+};
+function ready(){draw();fields.forEach(fit)}
+ready();
+Promise.all(['500','700','italic 500'].map(w=>document.fonts.load(w+" 40px 'Cormorant Garamond'"))).then(ready,ready);
+</script>
+</body>
+</html>
